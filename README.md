@@ -30,3 +30,31 @@ Ein kleines Unity-Winterspektakel-Spiel mit animierten Zielen, Timer, Punktestan
 ## Asset-Quellen & Lizenzhinweise
 - **Sound (Eis/Treffer):** Heruntergeladen von [Freesound]https://freesound.org Name der Datei: freesound_community-breaking-ice-98676. Lizenz: Creative Commons / Free to use.
 - Hintergrund und Sprites (Schneemann, Geschenk, Eiswürfel):** Selbst erstellt / aus Unity Standard-Assets bzw. lizenzfreien Bildquellen.
+
+- # Testprotokoll & Fehlerdokumentation
+
+## 1. Übersicht der Testfälle
+
+| Test-ID | Testbereich | Beschreibung / Durchführung | Erwartetes Ergebnis | Tatsächliches Ergebnis | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TC-01** | **Punktewerte** | Anklicken der verschiedenen Ziel-Sprites (Schneemann: +10, Geschenk: +20, Eiswürfel: -10). | Der Punktestand (`MScore`) wird entsprechend addiert bzw. subtrahiert. | Punkte werden für alle drei Zieltypen exakt wie definiert berechnet. | Bestanden |
+| **TC-02** | **Spawn-Verteilung** | Beobachten der spawnenden Objekte über einen Zeitraum von 30 Sekunden. | Ziele erscheinen zufällig im sichtbaren Bereich gemäß Wahrscheinlichkeit (ca. 60 % Schneemann, 30 % Geschenk, 10 % Eiswürfel). | Alle drei Zieltypen spawnen regelmäßig und in der erwarteten Häufigkeit. | Bestanden |
+| **TC-03** | **Bewegung & Audio** | Beobachten der Flugbahn nach dem Spawn und Anklicken eines bewegten Ziels. | Ziele driften gleichmäßig in eine zufällige Richtung; beim Klick ertönt der Treffer-Sound und das Ziel verschwindet. | Bewegung ist flüssig und der Sound wird zuverlässig über die `AudioSource` des GameManagers abgespielt. | Bestanden |
+| **TC-04** | **Countdown (Timer)** | Spiel starten und den Timer (`TimerText`) von 60 Sekunden abwärts beobachten. | Der Countdown zählt im Sekundentakt herunter; bei `0s` stoppt das Spawnen neuer Ziele (Game Over). | Timer läuft präzise ab und beendet die aktive Spielrunde bei 0 Sekunden. | Bestanden |
+| **TC-05** | **Neustart / Projektstart** | Unity-Projekt komplett schließen, neu öffnen und die Szene über den Play-Button starten. | Das Spiel startet fehlerfrei ohne manuelle Anpassungen; Punkte stehen auf `0`, Timer auf `60s`. | Spiel startet sauber aus einer frischen Projektöffnung heraus. | Bestanden |
+| **TC-06** | **Grenzfall: Klick bei Zeitablauf** | Ein Ziel exakt in dem Moment anklicken, in dem der Timer `0s` erreicht (oder direkt nach dem Gewinn bei 100 Punkten). | Nach Ablauf der Zeit (`isGameActive = false`) dürfen keine weiteren Punkte gezählt oder Sounds ausgelöst werden. | Klicks nach Spielende werden durch die `isGameActive`-Abfrage ignoriert; der Endstand bleibt unverändert. | Bestanden |
+
+---
+
+## 2. Ergebnis und Fehlerbehebung
+
+### Gefundener Fehler während der Entwicklung: Fehlende Sound-Wiedergabe beim Treffer
+* **Problembeschreibung:** Beim Anklicken eines Ziels wurden die Punkte zwar korrekt gezählt, jedoch wurde kein Treffer-Sound abgespielt, obwohl die Audiodatei (`freesound_community-breaking-ice-98676`) im Projektfenster funktionierte und im Inspector zugewiesen war.
+* **Ursache:** Ursprünglich wurde versucht, den Ton über `AudioSource.PlayClipAtPoint()` an der Kameraposition direkt aus dem `Target`-Skript abzuspielen. Da die Ziele jedoch UI-Elemente innerhalb eines Canvas sind und direkt beim Klick zerstört wurden (`Destroy(gameObject)`), kam es zu Konflikten bei der 3D-Audio-Positionierung bzw. dem Event-System.
+* **Lösung / Behebung:** 
+  1. Dem `GameManager`-Objekt wurde eine eigene `AudioSource`-Komponente hinzugefügt.
+  2. Die Audio-Logik wurde aus der `Target.cs` entfernt und zentral in die Methode `IncrementScore()` im `GameManager.cs` verlagert.
+  3. Über `audioSource.PlayOneShot(clickSound)` wird der Sound nun direkt und zuverlässig über den GameManager ausgelöst, sobald ein Treffer registriert wird.
+
+### Gesamtergebnis
+Nach der Behebung des Audio-Fehlers verliefen alle 6 definierten Testfälle (inklusive des Grenzfalls bei Zeitablauf) ohne weitere Fehler. Alle Akzeptanzkriterien sind erfüllt.
