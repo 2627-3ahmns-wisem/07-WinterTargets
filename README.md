@@ -21,3 +21,12 @@ Beim Testen des Spiels sind mir mehrere Probleme mit dem Crosshair aufgefallen:
 Geplante Verbesserungen
 Ich möchte das Crosshair verkleinern und seine Bewegung verbessern, damit es flüssiger und genauer gesteuert werden kann. Außerdem soll die Treffererkennung überprüft und angepasst werden, damit Treffer auf allen Bereichen der Zielscheiben zuverlässig erkannt und die Punkte korrekt gezählt werden.
 Ziel ist es, eine genauere Steuerung und ein besser funktionierendes Spielerlebnis zu ermöglichen.
+
+
+# P05 – Winterliches Design mit Sound und Trefferanimation
+
+Ein kleines Unity-Winterspektakel-Spiel mit animierten Zielen, Timer, Punktestand und Sound-Effekten.
+
+## Asset-Quellen & Lizenzhinweise
+- **Sound (Eis/Treffer):** Heruntergeladen von [Freesound]https://freesound.org Name der Datei: freesound_community-breaking-ice-98676. Lizenz: Creative Commons / Free to use.
+- Hintergrund und Sprites (Schneemann, Geschenk, Eiswürfel):** Selbst erstellt / aus Unity Standard-Assets bzw. lizenzfreien Bildquellen.
