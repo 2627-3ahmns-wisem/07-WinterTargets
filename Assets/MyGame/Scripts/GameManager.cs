@@ -12,6 +12,9 @@ public class GameManager : MonoBehaviour
     public Text scoreText;
     public TextMeshProUGUI timerText;
 
+    [Header("Restart")]
+    public GameObject restartButton; // Hier kommt dein Restart-Button rein
+
     [Header("Audio")]
     public AudioClip clickSound; 
     private AudioSource audioSource;
@@ -83,6 +86,16 @@ public class GameManager : MonoBehaviour
     {
         isGameActive = false;
         CancelInvoke("Spawn");
+
+        // Restart-Button und Win-Sprite bei Ablauf der Zeit einblenden
+        if (winSprite != null)
+        {
+            winSprite.SetActive(true);
+        }
+        if (restartButton != null)
+        {
+            restartButton.SetActive(true);
+        }
     }
 
     public void IncrementScore(int scoreToAdd)
@@ -137,7 +150,35 @@ public class GameManager : MonoBehaviour
                 winSprite.SetActive(true);
             }
             isGameActive = false;
+            if (restartButton != null) restartButton.SetActive(true);
         }
+    }
+
+    // --- NEUSTART-METHODE ---
+    public void RestartGame()
+    {
+        score = 0;
+        timeRemaining = 60f;
+        currentCombo = 0;
+        isGameActive = true;
+        win = false;
+
+        if (scoreText != null) scoreText.text = score.ToString();
+        if (winSprite != null) winSprite.SetActive(false);
+        if (restartButton != null) restartButton.SetActive(false);
+
+        // Alte Ziele löschen
+        if (parentOfTargets != null)
+        {
+            foreach (Transform child in parentOfTargets.transform)
+            {
+                Destroy(child.gameObject);
+            }
+        }
+
+        CancelInvoke("Spawn");
+        Spawn();
+        InvokeRepeating("Spawn", 1f, 1f);
     }
 
     // --- COMBO-METHODEN ---
@@ -192,6 +233,3 @@ public class GameManager : MonoBehaviour
         return isFrozen;
     }
 }
-
-            
-      
