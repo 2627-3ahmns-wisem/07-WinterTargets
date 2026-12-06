@@ -1,0 +1,34 @@
+# Testergebnisse – WinterTargets (P06)
+
+
+Testfall 1: 60-Sekunden-Countdown und Spielende
+* **Beschreibung:** Start des Spiels und Überprüfung des 60-Sekunden-Timers.
+* **Erwartetes Ergebnis:** Der Timer läuft von 60 Sekunden sekündlich nach unten. Nach Ablauf der Zeit stoppt das Spiel (`isGameActive = false`), der Restart-Button wird eingeblendet und keine neuen Ziele spawnen mehr.
+* **Tatsächliches Ergebnis:** Funktioniert wie erwartet. Der Timer stoppt bei 0 und der Button erscheint fehlerfrei.
+
+Testfall 2: Restart-Funktionalität
+* **Beschreibung:** Klick auf den Restart-Button nach Ablauf des Timers.
+* **Erwartetes Ergebnis:** Der Punktestand wird auf 0 zurückgesetzt, der Timer springt wieder auf 60 Sekunden, alle alten Ziele auf dem Spielfeld werden gelöscht und das Spiel startet von vorne.
+* **Tatsächliches Ergebnis:** Alle Werte und Instanzen werden sauber zurückgesetzt. Das Spiel beginnt direkt eine neue Runde.
+
+ Testfall 3: Punktewerte der Targets (Geschenk, Schneemann, Eiswürfel)
+* **Beschreibung:** Anklicken der verschiedenen Ziel-Objekte im Spiel.
+* **Erwartetes Ergebnis:** Jedes Ziel gibt entsprechend seiner Konfiguration im Inspector die korrekten Punkte (bzw. zieht bei Minuspunkten welche ab) über die `IncrementScore`-Methode im GameManager.
+* **Tatsächliches Ergebnis:** Die Punkte werden fehlerfrei addiert und auf dem UI-Text (`scoreText`) aktualisiert.
+
+ Testfall 4: Spawn-Verteilung der Ziele
+* **Beschreibung:** Beobachtung des Spawning-Verhaltens über die Spieldauer.
+* **Erwartetes Ergebnis:** Alle 1 Sekunde spawnt ein neues Ziel an einer zufälligen Position innerhalb der definierten Grenzen (`randomX`, `randomY`).
+* **Tatsächliches Ergebnis:** Die Ziele erscheinen regelmäßig im Sekundentakt auf dem Bildschirm.
+
+Testfall 5 (Grenzfall): Treffer exakt beim Zeitablauf (0 Sekunden)
+* **Beschreibung:** Versuch, ein Ziel anzuklicken, während der Timer gerade auf 0 springt und das Spiel stoppt.
+* **Erwartetes Ergebnis:** Der GameManager blockiert Klicks nach Ablauf der Zeit (`if (!isGameActive) return;`), sodass keine Punkte mehr gezählt werden, nachdem die Zeit abgelaufen ist.
+* **Tatsächliches Ergebnis:** Klicks im Moment des Zeitablaufs werden ignoriert, das Spiel beendet sich kontrolliert.
+
+---
+
+ Fehlerbehebung
+* **Gefundene Fehler:** Ursprünglich gab es ein Problem mit einer 100-Punkte-Siegbedingung und einer falschen Punktübergabe sowie einem nicht verknüpften Restart-Button.
+* **Behebung:** Die 100-Punkte-Bedingung wurde entfernt (das Spiel läuft nun stabil über 60 Sekunden), der Restart-Button wurde im GameManager verdrahtet und das OnClick-Event korrekt zugewiesen.
+* **Status:** Nach Durchführung aller Testfälle und den vorgenommenen Fixes wurden **keine weiteren Fehler** mehr gefunden.

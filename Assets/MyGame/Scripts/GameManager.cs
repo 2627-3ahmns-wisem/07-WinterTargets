@@ -12,8 +12,8 @@ public class GameManager : MonoBehaviour
     public Text scoreText;
     public TextMeshProUGUI timerText;
 
-    [Header("Restart")]
-    public GameObject restartButton; // Hier kommt dein Restart-Button rein
+    [Header("Restart Button")]
+    public GameObject restartButton; // Hier ziehst du deinen Restart-Button aus der Hierarchy rein
 
     [Header("Audio")]
     public AudioClip clickSound; 
@@ -30,11 +30,18 @@ public class GameManager : MonoBehaviour
 
     [Header("Combo-System")]
     private int currentCombo = 0;
-    public TextMeshProUGUI comboText; // Optional: Textfeld für die Combo-Anzeige
+    public TextMeshProUGUI comboText;
 
     private void Start()
     {
         audioSource = GetComponent<AudioSource>();
+
+        // WICHTIG: Button zu Spielbeginn unsichtbar machen
+        if (restartButton != null)
+        {
+            restartButton.SetActive(false);
+        }
+
         Spawn();
         InvokeRepeating("Spawn", 1f, 1f);
     }
@@ -87,7 +94,7 @@ public class GameManager : MonoBehaviour
         isGameActive = false;
         CancelInvoke("Spawn");
 
-        // Restart-Button und Win-Sprite bei Ablauf der Zeit einblenden
+        // Wenn die 60 Sekunden um sind: Button einblenden
         if (winSprite != null)
         {
             winSprite.SetActive(true);
@@ -107,7 +114,6 @@ public class GameManager : MonoBehaviour
             audioSource.PlayOneShot(clickSound);
         }
 
-        // 1. Combo-Logik: Bei Treffern erhöhen, bei Minuspunkten zurücksetzen
         if (scoreToAdd > 0)
         {
             currentCombo++;
@@ -117,19 +123,16 @@ public class GameManager : MonoBehaviour
             ResetCombo();
         }
 
-        // 2. Power-up Verdopplung
         int finalPoints = scoreToAdd;
         if (isDoublePointsActive && scoreToAdd > 0)
         {
             finalPoints *= 2;
         }
 
-        // 3. Ab 3 Treffern in Folge gibt es 5 Bonuspunkte dazu
         if (currentCombo >= 3 && scoreToAdd > 0)
         {
             int bonus = 5;
             finalPoints += bonus;
-            Debug.Log("Combo-Bonus aktiv! +" + bonus + " Bonuspunkte (Combo: " + currentCombo + ")");
         }
 
         score += finalPoints;
@@ -140,21 +143,9 @@ public class GameManager : MonoBehaviour
         }
 
         UpdateComboDisplay();
-
-        if (score >= 100)
-        {
-            win = true;
-            CancelInvoke("Spawn");
-            if (winSprite != null)
-            {
-                winSprite.SetActive(true);
-            }
-            isGameActive = false;
-            if (restartButton != null) restartButton.SetActive(true);
-        }
     }
 
-    // --- NEUSTART-METHODE ---
+    // --- NEUSTART-METHODE (Wird vom Button aufgerufen) ---
     public void RestartGame()
     {
         score = 0;
@@ -165,9 +156,9 @@ public class GameManager : MonoBehaviour
 
         if (scoreText != null) scoreText.text = score.ToString();
         if (winSprite != null) winSprite.SetActive(false);
-        if (restartButton != null) restartButton.SetActive(false);
+        if (restartButton != null) restartButton.SetActive(false); // Nach Neustart wieder verstecken
 
-        // Alte Ziele löschen
+        // Alte Ziele auf dem Bildschirm löschen
         if (parentOfTargets != null)
         {
             foreach (Transform child in parentOfTargets.transform)
@@ -186,7 +177,6 @@ public class GameManager : MonoBehaviour
     {
         currentCombo = 0;
         UpdateComboDisplay();
-        Debug.Log("Combo durch Fehlschuss zurückgesetzt!");
     }
 
     private void UpdateComboDisplay()
@@ -213,19 +203,15 @@ public class GameManager : MonoBehaviour
     private IEnumerator DoublePointsRoutine(float duration)
     {
         isDoublePointsActive = true;
-        Debug.Log("Power-up aktiv: Doppelte Punkte!");
         yield return new WaitForSeconds(duration);
         isDoublePointsActive = false;
-        Debug.Log("Power-up beendet.");
     }
 
     private IEnumerator FreezeRoutine(float duration)
     {
         isFrozen = true;
-        Debug.Log("Power-up aktiv: Freeze!");
         yield return new WaitForSeconds(duration);
         isFrozen = false;
-        Debug.Log("Power-up beendet.");
     }
 
     public bool IsFrozen()
